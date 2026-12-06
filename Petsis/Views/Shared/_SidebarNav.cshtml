@@ -1,0 +1,5 @@
+@{
+    string? aktif = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Css(string c) => aktif == c ? "nav-item active" : "nav-item";
+}
+<a class="@Css("Home")" asp-controller="Home" asp-action="Index"><i class="bi bi-grid"></i> Genel Bakış</a>
