@@ -1,5 +1,9 @@
+using System.Text.Encodings.Web;
+using System.Text.Unicode;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Petsis.Data;
+using Petsis.Models.Entities;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,7 +12,33 @@ var baglanti = builder.Configuration.GetConnectionString("PetsisDb")
     ?? throw new InvalidOperationException("PetsisDb bağlantı dizesi bulunamadı.");
 builder.Services.AddDbContext<PetsisDbContext>(o => o.UseSqlite(baglanti));
 
+// Kimlik doğrulama: ASP.NET Core Identity + roller
+builder.Services.AddIdentity<Kullanici, IdentityRole>(o =>
+    {
+        // Ödevde admin şifresi "sau" istendiği için parola kuralları gevşetildi.
+        o.Password.RequiredLength = 3;
+        o.Password.RequireDigit = false;
+        o.Password.RequireLowercase = false;
+        o.Password.RequireUppercase = false;
+        o.Password.RequireNonAlphanumeric = false;
+        o.User.RequireUniqueEmail = true;
+        o.Lockout.MaxFailedAccessAttempts = 5;
+    })
+    .AddEntityFrameworkStores<PetsisDbContext>()
+    .AddDefaultTokenProviders();
+
+builder.Services.ConfigureApplicationCookie(o =>
+{
+    o.LoginPath = "/Hesap/Giris";
+    o.LogoutPath = "/Hesap/Cikis";
+    o.AccessDeniedPath = "/Hesap/ErisimEngellendi";
+    o.ReturnUrlParameter = "donusUrl";
+});
+
 builder.Services.AddControllersWithViews();
+// Türkçe karakterlerin HTML çıktısında &#xF6; gibi kodlanmaması için
+builder.Services.Configure<Microsoft.Extensions.WebEncoders.WebEncoderOptions>(o =>
+    o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
 
 var app = builder.Build();
 
@@ -23,6 +53,7 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
@@ -37,6 +68,7 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<PetsisDbContext>();
     db.Database.Migrate();
+    await SeedData.YukleAsync(scope.ServiceProvider);
 }
 
 app.Run();

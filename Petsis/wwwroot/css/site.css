@@ -103,3 +103,11 @@ a:hover { color: #fff; }
     .sidebar { position: static; height: auto; }
     .main { padding: 16px; }
 }
+
+/* Kullanıcı kutusu ve giriş sayfaları */
+.user-chip { display: flex; align-items: center; gap: 10px; padding: 6px; }
+.avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--card-2); border: 1px solid var(--border); display: grid; place-items: center; font-weight: 600; flex: none; }
+.icon-btn { background: none; border: 0; color: var(--text-3); padding: 4px 6px; border-radius: 6px; }
+.icon-btn:hover { color: var(--text); background: rgba(255,255,255,.05); }
+.auth-wrap { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
+.auth-card { width: 100%; max-width: 420px; padding: 28px; }

@@ -1,0 +1,40 @@
+@model KayitViewModel
+@{
+    ViewData["Title"] = "Üye Ol";
+    Layout = "_AuthLayout";
+}
+<h1 class="h5 mb-1">Üye ol</h1>
+<p class="text-3 mb-4">Evcil hayvanlarınızı kaydedin, online randevu alın.</p>
+<form asp-action="Kayit" method="post" novalidate>
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors mb-2"></div>
+    <div class="mb-3">
+        <label asp-for="AdSoyad" class="form-label"></label>
+        <input asp-for="AdSoyad" class="form-control" />
+        <span asp-validation-for="AdSoyad" class="field-validation-error"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Eposta" class="form-label"></label>
+        <input asp-for="Eposta" class="form-control" autocomplete="username" />
+        <span asp-validation-for="Eposta" class="field-validation-error"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Telefon" class="form-label"></label>
+        <input asp-for="Telefon" class="form-control" />
+        <span asp-validation-for="Telefon" class="field-validation-error"></span>
+    </div>
+    <div class="row g-3 mb-3">
+        <div class="col-6">
+            <label asp-for="Sifre" class="form-label"></label>
+            <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="Sifre" class="field-validation-error"></span>
+        </div>
+        <div class="col-6">
+            <label asp-for="SifreTekrar" class="form-label"></label>
+            <input asp-for="SifreTekrar" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="SifreTekrar" class="field-validation-error"></span>
+        </div>
+    </div>
+    <button type="submit" class="btn-pill w-100 justify-content-center">Hesap oluştur</button>
+</form>
+<p class="text-3 mt-4 mb-0 small">Zaten üye misiniz? <a asp-action="Giris">Giriş yapın</a></p>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

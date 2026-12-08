@@ -1,0 +1,28 @@
+@model GirisViewModel
+@{
+    ViewData["Title"] = "Giriş Yap";
+    Layout = "_AuthLayout";
+}
+<h1 class="h5 mb-1">Giriş yap</h1>
+<p class="text-3 mb-4">Petsis hesabınızla devam edin.</p>
+<form asp-action="Giris" method="post" novalidate>
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors mb-2"></div>
+    <input type="hidden" asp-for="DonusUrl" />
+    <div class="mb-3">
+        <label asp-for="Eposta" class="form-label"></label>
+        <input asp-for="Eposta" class="form-control" autocomplete="username" />
+        <span asp-validation-for="Eposta" class="field-validation-error"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Sifre" class="form-label"></label>
+        <input asp-for="Sifre" class="form-control" autocomplete="current-password" />
+        <span asp-validation-for="Sifre" class="field-validation-error"></span>
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="BeniHatirla" class="form-check-input" />
+        <label asp-for="BeniHatirla" class="form-check-label text-2"></label>
+    </div>
+    <button type="submit" class="btn-pill w-100 justify-content-center">Giriş yap</button>
+</form>
+<p class="text-3 mt-4 mb-0 small">Hesabınız yok mu? <a asp-action="Kayit">Üye olun</a></p>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

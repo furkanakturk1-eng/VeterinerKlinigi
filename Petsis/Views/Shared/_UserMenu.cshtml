@@ -1,1 +1,22 @@
-<span class="text-3 small">Web Programlama · 2026</span>
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<Petsis.Models.Entities.Kullanici> UserManager
+@if (User.Identity?.IsAuthenticated == true)
+{
+    var kullanici = await UserManager.GetUserAsync(User);
+    string rol = User.IsInRole(Roller.Admin) ? "Admin" : User.IsInRole(Roller.Veteriner) ? "Veteriner" : "Üye";
+    <div class="user-chip">
+        <span class="avatar">@(kullanici?.AdSoyad.FirstOrDefault() ?? '?')</span>
+        <div class="flex-grow-1 overflow-hidden">
+            <div class="text-truncate">@kullanici?.AdSoyad</div>
+            <div class="text-3 small">@rol</div>
+        </div>
+        <form asp-controller="Hesap" asp-action="Cikis" method="post">
+            <button type="submit" class="icon-btn" title="Çıkış yap"><i class="bi bi-box-arrow-right"></i></button>
+        </form>
+    </div>
+}
+else
+{
+    <a class="nav-item" asp-controller="Hesap" asp-action="Giris"><i class="bi bi-box-arrow-in-right"></i> Giriş yap</a>
+    <a class="nav-item" asp-controller="Hesap" asp-action="Kayit"><i class="bi bi-person-plus"></i> Üye ol</a>
+}
