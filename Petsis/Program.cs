@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using Microsoft.AspNetCore.Identity;
@@ -41,6 +42,19 @@ builder.Services.Configure<Microsoft.Extensions.WebEncoders.WebEncoderOptions>(o
     o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
 
 var app = builder.Build();
+
+// Türkçe kültür (tarih ve ay adları). type="number" alanları her zaman nokta gönderdiği için
+// ondalık ayıracı nokta, binlik ayıracı boşluk olarak ayarlandı.
+var tr = (CultureInfo)CultureInfo.GetCultureInfo("tr-TR").Clone();
+tr.NumberFormat.NumberDecimalSeparator = tr.NumberFormat.CurrencyDecimalSeparator = ".";
+tr.NumberFormat.NumberGroupSeparator = tr.NumberFormat.CurrencyGroupSeparator = " ";
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture = tr;
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new Microsoft.AspNetCore.Localization.RequestCulture(tr),
+    SupportedCultures = [tr],
+    SupportedUICultures = [tr]
+});
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

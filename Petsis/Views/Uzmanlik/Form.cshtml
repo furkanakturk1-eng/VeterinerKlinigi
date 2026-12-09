@@ -1,0 +1,21 @@
+@model Uzmanlik
+@{
+    bool yeni = Model.Id == 0;
+    ViewData["Title"] = yeni ? "Yeni uzmanlık" : "Uzmanlık düzenle";
+}
+<div class="page-head"><h1>@ViewData["Title"]</h1></div>
+<div class="card-x form-card">
+    <form asp-action="@(yeni ? "Create" : "Edit")" method="post">
+        <input type="hidden" asp-for="Id" />
+        <div class="mb-3">
+            <label asp-for="Ad" class="form-label"></label>
+            <input asp-for="Ad" class="form-control" />
+            <span asp-validation-for="Ad" class="field-validation-error"></span>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn-pill">Kaydet</button>
+            <a class="btn-ghost" asp-action="Index">Vazgeç</a>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

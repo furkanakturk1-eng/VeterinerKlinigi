@@ -1,0 +1,13 @@
+@model string
+@* Ortak silme onay kartı. Bulunduğu sayfanın Delete (POST) action'ına gönderir. *@
+<div class="page-head"><h1>@ViewData["Title"]</h1></div>
+<div class="card-x form-card">
+    <p class="mb-1">@Model</p>
+    <p class="text-3">Bu işlem geri alınamaz.</p>
+    <form method="post">
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn-pill" style="background:#f87171">Evet, sil</button>
+            <a class="btn-ghost" asp-action="Index">Vazgeç</a>
+        </div>
+    </form>
+</div>
