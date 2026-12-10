@@ -1,0 +1,74 @@
+@model Veteriner
+@{
+    ViewData["Title"] = Model.AdSoyad;
+    bool admin = User.IsInRole(Roller.Admin);
+    var yeni = (MusaitlikEkleViewModel)ViewBag.YeniMusaitlik;
+}
+<div class="page-head">
+    <h1>@Model.AdSoyad</h1>
+    @if (admin)
+    {
+        <div class="d-flex gap-2">
+            <a class="btn-ghost" asp-action="Edit" asp-route-id="@Model.Id"><i class="bi bi-pencil"></i> Düzenle</a>
+            <a class="btn-ghost danger" asp-action="Delete" asp-route-id="@Model.Id"><i class="bi bi-trash"></i> Sil</a>
+        </div>
+    }
+</div>
+<div class="grid">
+    <div class="card-x span-4">
+        <div class="card-title mb-3">Bilgiler</div>
+        <dl class="dl-x">
+            <dt>Klinik</dt><dd>@Model.Klinik?.Ad</dd>
+            <dt>Telefon</dt><dd>@(Model.Telefon ?? "-")</dd>
+            @if (admin) { <dt>Giriş e-postası</dt><dd>@(Model.Kullanici?.Email ?? "-")</dd> }
+            <dt>Uzmanlık</dt><dd>@string.Join(", ", Model.Uzmanliklar.Select(u => u.Ad))</dd>
+            <dt>Hizmetler</dt><dd>@string.Join(", ", Model.Hizmetler.Select(h => h.Ad))</dd>
+        </dl>
+        @if (!string.IsNullOrEmpty(Model.Biyografi)) { <p class="text-2 mb-0">@Model.Biyografi</p> }
+    </div>
+    <div class="card-x span-8">
+        <div class="card-title mb-3">Haftalık müsaitlik</div>
+        <table class="table">
+            <thead><tr><th>Gün</th><th>Saat aralığı</th>@if (admin) { <th></th> }</tr></thead>
+            <tbody>
+            @foreach (var m in Model.Musaitlikler.OrderBy(m => m.Gun.Sira()).ThenBy(m => m.Baslangic))
+            {
+                <tr>
+                    <td>@m.Gun.Ad()</td>
+                    <td class="mono">@m.Baslangic.ToString("HH:mm") – @m.Bitis.ToString("HH:mm")</td>
+                    @if (admin)
+                    {
+                        <td class="text-end">
+                            <form asp-action="MusaitlikSil" asp-route-id="@m.Id" method="post" class="d-inline">
+                                <button class="btn-ghost danger" type="submit" title="Sil"><i class="bi bi-x-lg"></i></button>
+                            </form>
+                        </td>
+                    }
+                </tr>
+            }
+            </tbody>
+        </table>
+        @if (Model.Musaitlikler.Count == 0) { <div class="empty">Müsaitlik tanımlanmamış</div> }
+        @if (admin)
+        {
+            <form asp-action="MusaitlikEkle" method="post" class="row g-2 align-items-end mt-3">
+                <input type="hidden" name="VeterinerId" value="@yeni.VeterinerId" />
+                <div class="col-md-4">
+                    <label class="form-label small">Gün</label>
+                    <select name="Gun" class="form-select">
+                        @foreach (var g in GunAdlari.Hafta) { <option value="@((int)g)">@g.Ad()</option> }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small">Başlangıç</label>
+                    <input name="Baslangic" type="time" class="form-control" value="@yeni.Baslangic?.ToString("HH:mm")" required />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small">Bitiş</label>
+                    <input name="Bitis" type="time" class="form-control" value="@yeni.Bitis?.ToString("HH:mm")" required />
+                </div>
+                <div class="col-md-2"><button class="btn-pill w-100 justify-content-center" type="submit">Ekle</button></div>
+            </form>
+        }
+    </div>
+</div>

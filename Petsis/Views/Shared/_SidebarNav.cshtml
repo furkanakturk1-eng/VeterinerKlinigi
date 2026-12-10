@@ -3,6 +3,7 @@
     string Css(string c) => aktif == c ? "nav-item active" : "nav-item";
 }
 <a class="@Css("Home")" asp-controller="Home" asp-action="Index"><i class="bi bi-grid"></i> Genel Bakış</a>
+<a class="@Css("Veteriner")" asp-controller="Veteriner" asp-action="Index"><i class="bi bi-person-badge"></i> Veterinerler</a>
 <a class="@Css("Hizmet")" asp-controller="Hizmet" asp-action="Index"><i class="bi bi-clipboard2-pulse"></i> Hizmetler</a>
 @if (User.IsInRole(Roller.Admin))
 {

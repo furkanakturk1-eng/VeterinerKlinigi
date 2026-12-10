@@ -112,3 +112,9 @@ a:hover { color: #fff; }
 .auth-wrap { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
 .auth-card { width: 100%; max-width: 420px; padding: 28px; }
 .form-card { max-width: 760px; }
+.avatar-lg { width: 42px; height: 42px; font-size: 16px; }
+.vet-card { color: var(--text); transition: border-color .15s; }
+.vet-card:hover { border-color: rgba(255,255,255,.16); }
+.dl-x { display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; margin-bottom: 12px; }
+.dl-x dt { color: var(--text-3); font-weight: 400; }
+.dl-x dd { margin: 0; }
