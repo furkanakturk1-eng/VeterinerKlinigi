@@ -1,0 +1,88 @@
+@model EvcilHayvan
+@{
+    ViewData["Title"] = Model.Ad;
+    bool duzenle = Petsis.Services.ErisimServisi.HayvaniDuzenleyebilir(User, Model);
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+}
+<div class="page-head">
+    <h1>@Model.Ad</h1>
+    <div class="d-flex gap-2">
+        @if (duzenle)
+        {
+            <a class="btn-ghost" asp-action="Edit" asp-route-id="@Model.Id"><i class="bi bi-pencil"></i> Düzenle</a>
+            <a class="btn-ghost danger" asp-action="Delete" asp-route-id="@Model.Id"><i class="bi bi-trash"></i> Sil</a>
+        }
+    </div>
+</div>
+<div class="grid">
+    <div class="card-x span-4">
+        @if (Model.FotografYolu is not null) { <img src="@Model.FotografYolu" class="pet-foto-lg mb-3" alt="@Model.Ad" /> }
+        <dl class="dl-x">
+            <dt>Tür</dt><dd>@Model.Tur</dd>
+            <dt>Irk</dt><dd>@(Model.Irk ?? "-")</dd>
+            <dt>Doğum</dt><dd>@Model.DogumTarihi.ToString("d MMMM yyyy") <span class="text-3">(@Model.YasMetni)</span></dd>
+            <dt>Kilo</dt><dd>@Model.Kilo.ToString("0.##") kg</dd>
+            <dt>Sahibi</dt><dd>@Model.Sahip?.AdSoyad</dd>
+        </dl>
+    </div>
+    <div class="card-x span-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="card-title">Aşı kayıtları</div>
+            <a class="btn-ghost" asp-controller="Asi" asp-action="Create" asp-route-hayvanId="@Model.Id"><i class="bi bi-plus-lg"></i> Aşı ekle</a>
+        </div>
+        @if (Model.AsiKayitlari.Count == 0)
+        {
+            <div class="empty">Aşı kaydı yok</div>
+        }
+        else
+        {
+            <table class="table">
+                <thead><tr><th>Aşı</th><th>Yapıldı</th><th>Sonraki doz</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var a in Model.AsiKayitlari.OrderByDescending(a => a.YapilmaTarihi))
+                {
+                    <tr>
+                        <td class="fw-medium">@a.AsiAdi</td>
+                        <td>@a.YapilmaTarihi.ToString("d MMM yyyy")</td>
+                        <td>
+                            @if (a.SonrakiDozTarihi is null) { <span class="text-3">-</span> }
+                            else if (a.SonrakiDozTarihi < bugun) { <span class="badge-soft st-Reddedildi">@a.SonrakiDozTarihi?.ToString("d MMM yyyy") · gecikti</span> }
+                            else if (a.SonrakiDozTarihi <= bugun.AddDays(30)) { <span class="badge-soft st-Bekliyor">@a.SonrakiDozTarihi?.ToString("d MMM yyyy") · yaklaşıyor</span> }
+                            else { @a.SonrakiDozTarihi?.ToString("d MMM yyyy") }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn-ghost" asp-controller="Asi" asp-action="Edit" asp-route-id="@a.Id"><i class="bi bi-pencil"></i></a>
+                            <a class="btn-ghost danger" asp-controller="Asi" asp-action="Delete" asp-route-id="@a.Id"><i class="bi bi-trash"></i></a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+    </div>
+    <div class="card-x span-12">
+        <div class="card-title mb-3">Randevu ve muayene geçmişi</div>
+        @if (Model.Randevular.Count == 0)
+        {
+            <div class="empty">Randevu bulunamadı</div>
+        }
+        else
+        {
+            <table class="table">
+                <thead><tr><th>Tarih</th><th>Hizmet</th><th>Hekim</th><th>Durum</th><th>Muayene notu</th></tr></thead>
+                <tbody>
+                @foreach (var r in Model.Randevular.OrderByDescending(r => r.Baslangic))
+                {
+                    <tr>
+                        <td class="mono">@r.Baslangic.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@r.Hizmet?.Ad</td>
+                        <td>@r.Veteriner?.AdSoyad</td>
+                        <td><span class="badge-soft st-@r.Durum">@r.Durum.GorunenAd()</span></td>
+                        <td class="text-2">@(r.MuayeneNotu?.Tani ?? "-")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

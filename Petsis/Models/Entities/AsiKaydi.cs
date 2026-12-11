@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Petsis.Models.Entities;
 
-public class AsiKaydi
+public class AsiKaydi : IValidatableObject
 {
     public int Id { get; set; }
 
@@ -22,4 +22,12 @@ public class AsiKaydi
     [Display(Name = "Sonraki Doz Tarihi")]
     [DataType(DataType.Date)]
     public DateOnly? SonrakiDozTarihi { get; set; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (YapilmaTarihi > DateOnly.FromDateTime(DateTime.Today))
+            yield return new ValidationResult("Yapıldığı tarih gelecekte olamaz.", [nameof(YapilmaTarihi)]);
+        if (SonrakiDozTarihi is not null && SonrakiDozTarihi <= YapilmaTarihi)
+            yield return new ValidationResult("Sonraki doz tarihi, yapıldığı tarihten sonra olmalıdır.", [nameof(SonrakiDozTarihi)]);
+    }
 }

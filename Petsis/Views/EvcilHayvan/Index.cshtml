@@ -1,0 +1,40 @@
+@model List<EvcilHayvan>
+@{
+    bool uye = User.IsInRole(Roller.Uye);
+    ViewData["Title"] = uye ? "Hayvanlarım" : "Evcil hayvanlar";
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+}
+<div class="page-head">
+    <h1>@ViewData["Title"]</h1>
+    <div class="d-flex gap-2">
+        @if (!uye)
+        {
+            <form method="get" class="d-flex"><input name="ara" value="@ViewBag.Ara" class="form-control form-control-sm search" placeholder="Ad, tür veya sahip ara" /></form>
+        }
+        @if (!User.IsInRole(Roller.Veteriner)) { <a class="btn-pill" asp-action="Create"><i class="bi bi-plus-lg"></i> Hayvan ekle</a> }
+    </div>
+</div>
+<div class="grid">
+    @foreach (var h in Model)
+    {
+        var yaklasan = h.AsiKayitlari.Where(a => a.SonrakiDozTarihi != null).OrderBy(a => a.SonrakiDozTarihi).FirstOrDefault(a => a.SonrakiDozTarihi >= bugun);
+        var geciken = h.AsiKayitlari.Count(a => a.SonrakiDozTarihi < bugun);
+        <a class="card-x span-4 text-decoration-none vet-card" asp-action="Details" asp-route-id="@h.Id">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                @if (h.FotografYolu is not null) { <img src="@h.FotografYolu" class="pet-foto" alt="@h.Ad" /> }
+                else { <span class="avatar avatar-lg"><i class="bi bi-heart"></i></span> }
+                <div>
+                    <div class="fw-semibold">@h.Ad</div>
+                    <div class="text-3 small">@h.Tur@(h.Irk is null ? "" : " · " + h.Irk) · @h.YasMetni</div>
+                </div>
+            </div>
+            @if (!uye) { <div class="text-2 small mb-2"><i class="bi bi-person me-1"></i>@h.Sahip?.AdSoyad</div> }
+            <div class="small">
+                @if (geciken > 0) { <span class="badge-soft st-Reddedildi">@geciken gecikmiş aşı</span> }
+                @if (yaklasan is not null) { <span class="badge-soft st-Bekliyor">@yaklasan.AsiAdi: @yaklasan.SonrakiDozTarihi?.ToString("d MMM")</span> }
+                @if (geciken == 0 && yaklasan is null) { <span class="text-3">Planlanmış aşı yok</span> }
+            </div>
+        </a>
+    }
+    @if (Model.Count == 0) { <div class="card-x span-12 empty">Kayıtlı evcil hayvan bulunamadı</div> }
+</div>

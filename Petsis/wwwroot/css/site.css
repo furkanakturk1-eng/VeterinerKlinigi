@@ -118,3 +118,6 @@ a:hover { color: #fff; }
 .dl-x { display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; margin-bottom: 12px; }
 .dl-x dt { color: var(--text-3); font-weight: 400; }
 .dl-x dd { margin: 0; }
+.pet-foto { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; }
+.pet-foto-lg { width: 100%; max-height: 220px; border-radius: 10px; object-fit: cover; }
+.search { width: 220px; border-radius: var(--radius-pill); }

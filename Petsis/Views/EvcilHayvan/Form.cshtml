@@ -1,0 +1,58 @@
+@model EvcilHayvan
+@{
+    bool yeni = Model.Id == 0;
+    ViewData["Title"] = yeni ? "Evcil hayvan ekle" : $"{Model.Ad} düzenle";
+}
+<div class="page-head"><h1>@ViewData["Title"]</h1></div>
+<div class="card-x form-card">
+    <form asp-action="@(yeni ? "Create" : "Edit")" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+        <input type="hidden" asp-for="Id" />
+        @if (User.IsInRole(Roller.Admin))
+        {
+            <div class="mb-3">
+                <label asp-for="SahipId" class="form-label">Sahibi</label>
+                <select asp-for="SahipId" asp-items="ViewBag.Sahipler" class="form-select"><option value="">Seçin</option></select>
+                <span asp-validation-for="SahipId" class="field-validation-error"></span>
+            </div>
+        }
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <label asp-for="Ad" class="form-label"></label>
+                <input asp-for="Ad" class="form-control" />
+                <span asp-validation-for="Ad" class="field-validation-error"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Tur" class="form-label"></label>
+                <input asp-for="Tur" class="form-control" list="turler" placeholder="Kedi, Köpek..." />
+                <datalist id="turler"><option>Kedi</option><option>Köpek</option><option>Muhabbet Kuşu</option><option>Tavşan</option><option>Hamster</option><option>Kaplumbağa</option></datalist>
+                <span asp-validation-for="Tur" class="field-validation-error"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Irk" class="form-label"></label>
+                <input asp-for="Irk" class="form-control" />
+                <span asp-validation-for="Irk" class="field-validation-error"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="DogumTarihi" class="form-label"></label>
+                <input asp-for="DogumTarihi" type="date" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                <span asp-validation-for="DogumTarihi" class="field-validation-error"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Kilo" class="form-label"></label>
+                <input asp-for="Kilo" type="number" step="0.01" class="form-control" />
+                <span asp-validation-for="Kilo" class="field-validation-error"></span>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="fotograf">Fotoğraf (isteğe bağlı)</label>
+                <input type="file" name="fotograf" id="fotograf" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+                <span class="field-validation-error">@Html.ValidationMessage("fotograf")</span>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn-pill">Kaydet</button>
+            <a class="btn-ghost" asp-action="Index">Vazgeç</a>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

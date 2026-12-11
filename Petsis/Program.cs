@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Petsis.Data;
 using Petsis.Models.Entities;
+using Petsis.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -36,6 +37,7 @@ builder.Services.ConfigureApplicationCookie(o =>
     o.ReturnUrlParameter = "donusUrl";
 });
 
+builder.Services.AddScoped<ErisimServisi>();
 builder.Services.AddControllersWithViews();
 // Türkçe karakterlerin HTML çıktısında &#xF6; gibi kodlanmaması için
 builder.Services.Configure<Microsoft.Extensions.WebEncoders.WebEncoderOptions>(o =>

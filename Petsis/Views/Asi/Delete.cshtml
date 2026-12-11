@@ -1,0 +1,3 @@
+@model AsiKaydi
+@{ ViewData["Title"] = "Aşı kaydını sil"; }
+<partial name="_SilOnay" model="@($"{Model.EvcilHayvan?.Ad} için {Model.AsiAdi} ({Model.YapilmaTarihi:dd.MM.yyyy}) kaydı silinsin mi?")" />
