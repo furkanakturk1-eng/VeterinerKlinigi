@@ -1,0 +1,3 @@
+@model Randevu
+@{ ViewData["Title"] = "Randevu sil"; }
+<partial name="_SilOnay" model="@($"{Model.EvcilHayvan?.Ad} için {Model.Baslangic:dd.MM.yyyy HH:mm} randevusu silinsin mi?")" />

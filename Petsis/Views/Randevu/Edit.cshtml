@@ -1,0 +1,20 @@
+@model RandevuFormViewModel
+@{
+    ViewData["Title"] = "Randevu düzenle";
+    var r = (Randevu)ViewBag.Randevu;
+}
+<div class="page-head"><h1>Randevu #@Model.Id düzenle</h1></div>
+<div class="card-x form-card">
+    <p class="text-2">@r.EvcilHayvan?.Ad · @r.Hizmet?.Ad. Hekim veya saat değiştiğinde aynı müsaitlik ve çakışma kuralları uygulanır.</p>
+    <form asp-action="Edit" method="post">
+        <partial name="_RandevuForm" />
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn-pill">Kaydet</button>
+            <a class="btn-ghost" asp-action="Details" asp-route-id="@Model.Id">Vazgeç</a>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/randevu.js" asp-append-version="true"></script>
+}

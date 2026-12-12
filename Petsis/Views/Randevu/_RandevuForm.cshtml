@@ -1,0 +1,49 @@
+@model RandevuFormViewModel
+@{
+    var hekimler = (List<Veteriner>)ViewBag.Hekimler;
+    bool duzenleme = Model.Id != 0;
+}
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-3"></div>
+<input type="hidden" asp-for="Id" />
+<div class="row g-3 mb-3">
+    <div class="col-md-6">
+        <label asp-for="EvcilHayvanId" class="form-label"></label>
+        <select asp-for="EvcilHayvanId" asp-items="ViewBag.Hayvanlar" class="form-select" disabled="@duzenleme"><option value="0">Seçin</option></select>
+        <span asp-validation-for="EvcilHayvanId" class="field-validation-error"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="HizmetId" class="form-label"></label>
+        <select asp-for="HizmetId" asp-items="ViewBag.Hizmetler" class="form-select" disabled="@duzenleme"><option value="0">Seçin</option></select>
+        <span asp-validation-for="HizmetId" class="field-validation-error"></span>
+    </div>
+    @if (duzenleme)
+    {
+        <input type="hidden" asp-for="EvcilHayvanId" />
+        <input type="hidden" asp-for="HizmetId" />
+    }
+    <div class="col-md-4">
+        <label asp-for="Tarih" class="form-label"></label>
+        <input asp-for="Tarih" type="date" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="Tarih" class="field-validation-error"></span>
+    </div>
+    <div class="col-md-5">
+        <label asp-for="VeterinerId" class="form-label"></label>
+        <select asp-for="VeterinerId" class="form-select">
+            <option value="0">Seçin</option>
+            @foreach (var v in hekimler)
+            {
+                <option value="@v.Id" data-hizmetler="@string.Join(",", v.Hizmetler.Select(h => h.Id))">@v.AdSoyad</option>
+            }
+        </select>
+        <span asp-validation-for="VeterinerId" class="field-validation-error"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="Saat" class="form-label"></label>
+        <input asp-for="Saat" type="time" step="300" class="form-control" />
+        <span asp-validation-for="Saat" class="field-validation-error"></span>
+    </div>
+</div>
+<div class="mb-3">
+    <div class="card-title mb-2">Uygun saatler <span class="text-3 small">(seçmek için tıklayın)</span></div>
+    <div id="uygunSaatler" class="text-3 small">Hizmet ve tarih seçin.</div>
+</div>

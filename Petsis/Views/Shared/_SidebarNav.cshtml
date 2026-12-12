@@ -5,6 +5,7 @@
 <a class="@Css("Home")" asp-controller="Home" asp-action="Index"><i class="bi bi-grid"></i> Genel Bakış</a>
 @if (User.Identity?.IsAuthenticated == true)
 {
+    <a class="@Css("Randevu")" asp-controller="Randevu" asp-action="Index"><i class="bi bi-calendar3"></i> @(User.IsInRole(Roller.Uye) ? "Randevularım" : "Randevular")</a>
     <a class="@Css("EvcilHayvan")" asp-controller="EvcilHayvan" asp-action="Index"><i class="bi bi-heart"></i> @(User.IsInRole(Roller.Uye) ? "Hayvanlarım" : "Hastalar")</a>
 }
 <a class="@Css("Veteriner")" asp-controller="Veteriner" asp-action="Index"><i class="bi bi-person-badge"></i> Veterinerler</a>

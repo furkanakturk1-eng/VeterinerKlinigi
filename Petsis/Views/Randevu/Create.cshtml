@@ -1,0 +1,22 @@
+@model RandevuFormViewModel
+@{ ViewData["Title"] = "Randevu al"; }
+<div class="page-head"><h1>Randevu al</h1></div>
+<div class="card-x form-card">
+    <form asp-action="Create" method="post">
+        <partial name="_RandevuForm" />
+        <div class="mb-3">
+            <label asp-for="SahipNotu" class="form-label"></label>
+            <textarea asp-for="SahipNotu" class="form-control" rows="2" placeholder="Şikayet, belirtiler vb."></textarea>
+            <span asp-validation-for="SahipNotu" class="field-validation-error"></span>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn-pill">Randevu talebi oluştur</button>
+            <a class="btn-ghost" asp-action="Index">Vazgeç</a>
+        </div>
+        <p class="text-3 small mt-3 mb-0">Randevunuz "Bekliyor" durumunda oluşur; hekim veya yönetici onayladığında kesinleşir.</p>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/randevu.js" asp-append-version="true"></script>
+}

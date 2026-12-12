@@ -1,0 +1,64 @@
+@model Randevu
+@{
+    ViewData["Title"] = "Randevu #" + Model.Id;
+    bool yetkili = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner);
+    bool aktif = Model.Durum is RandevuDurumu.Bekliyor or RandevuDurumu.Onaylandi;
+}
+<div class="page-head">
+    <h1>Randevu #@Model.Id <span class="badge-soft st-@Model.Durum ms-2 align-middle">@Model.Durum.GorunenAd()</span></h1>
+    <div class="d-flex gap-2">
+        @if (User.IsInRole(Roller.Admin))
+        {
+            <a class="btn-ghost" asp-action="Edit" asp-route-id="@Model.Id"><i class="bi bi-pencil"></i> Düzenle</a>
+            <a class="btn-ghost danger" asp-action="Delete" asp-route-id="@Model.Id"><i class="bi bi-trash"></i> Sil</a>
+        }
+        @if (!User.IsInRole(Roller.Veteriner) && aktif && Model.Baslangic > DateTime.Now)
+        {
+            <form asp-action="Iptal" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Randevu iptal edilsin mi?')">
+                <button class="btn-ghost danger" type="submit"><i class="bi bi-x-circle"></i> İptal et</button>
+            </form>
+        }
+    </div>
+</div>
+
+@if (yetkili && Model.Durum == RandevuDurumu.Bekliyor)
+{
+    <div class="card-x banner">
+        <span><i class="bi bi-hourglass-split me-2 text-2"></i>Bu randevu onay bekliyor.</span>
+        <div class="d-flex gap-2 align-items-center flex-wrap">
+            <form asp-action="Onayla" asp-route-id="@Model.Id" method="post">
+                <button class="btn-pill" type="submit"><i class="bi bi-check2"></i> Onayla</button>
+            </form>
+            <form asp-action="Reddet" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+                <input name="redNedeni" class="form-control form-control-sm search" placeholder="Red nedeni" required maxlength="300" />
+                <button class="btn-ghost danger" type="submit">Reddet</button>
+            </form>
+        </div>
+    </div>
+}
+
+<div class="grid">
+    <div class="card-x span-6">
+        <div class="card-title mb-3">Randevu bilgileri</div>
+        <dl class="dl-x">
+            <dt>Tarih</dt><dd>@Model.Baslangic.ToString("d MMMM yyyy dddd")</dd>
+            <dt>Saat</dt><dd class="mono">@Model.Baslangic.ToString("HH:mm") – @Model.Bitis.ToString("HH:mm")</dd>
+            <dt>Hizmet</dt><dd>@Model.Hizmet?.Ad</dd>
+            <dt>Süre</dt><dd>@Model.SureDakika dk</dd>
+            <dt>Ücret</dt><dd class="mono">@Model.Ucret.ToString("#,0.##") ₺</dd>
+            <dt>Hekim</dt><dd>@Model.Veteriner?.AdSoyad</dd>
+            <dt>Oluşturma</dt><dd class="text-2">@Model.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</dd>
+            @if (Model.RedNedeni is not null) { <dt>Red nedeni</dt><dd class="text-danger">@Model.RedNedeni</dd> }
+        </dl>
+    </div>
+    <div class="card-x span-6">
+        <div class="card-title mb-3">Hasta</div>
+        <dl class="dl-x">
+            <dt>Hayvan</dt><dd><a asp-controller="EvcilHayvan" asp-action="Details" asp-route-id="@Model.EvcilHayvanId">@Model.EvcilHayvan?.Ad</a></dd>
+            <dt>Tür / ırk</dt><dd>@Model.EvcilHayvan?.Tur @Model.EvcilHayvan?.Irk</dd>
+            <dt>Sahibi</dt><dd>@Model.EvcilHayvan?.Sahip?.AdSoyad</dd>
+            <dt>Telefon</dt><dd>@(Model.EvcilHayvan?.Sahip?.PhoneNumber ?? "-")</dd>
+            <dt>Sahibin notu</dt><dd class="text-2">@(Model.SahipNotu ?? "-")</dd>
+        </dl>
+    </div>
+</div>

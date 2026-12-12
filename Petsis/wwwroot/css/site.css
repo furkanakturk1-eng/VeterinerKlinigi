@@ -121,3 +121,12 @@ a:hover { color: #fff; }
 .pet-foto { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; }
 .pet-foto-lg { width: 100%; max-height: 220px; border-radius: 10px; object-fit: cover; }
 .search { width: 220px; border-radius: var(--radius-pill); }
+.table-hover-x tbody tr { cursor: pointer; }
+.table-hover-x tbody tr:hover td { background: rgba(255,255,255,.03); }
+.slot-row { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+.slot-vet { width: 150px; flex: none; color: var(--text-2); padding-top: 4px; }
+.slot-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.slot { background: var(--card-2); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 4px 10px; font-family: var(--mono); font-size: 12px; }
+.slot:hover { border-color: rgba(255,255,255,.2); }
+.slot.active { background: var(--accent); border-color: var(--accent); }
+.alert:empty, .validation-summary-valid.alert { display: none; }

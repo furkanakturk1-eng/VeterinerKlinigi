@@ -38,6 +38,7 @@ builder.Services.ConfigureApplicationCookie(o =>
 });
 
 builder.Services.AddScoped<ErisimServisi>();
+builder.Services.AddScoped<RandevuServisi>();
 builder.Services.AddControllersWithViews();
 // Türkçe karakterlerin HTML çıktısında &#xF6; gibi kodlanmaması için
 builder.Services.Configure<Microsoft.Extensions.WebEncoders.WebEncoderOptions>(o =>
