@@ -1,0 +1,40 @@
+@model VeterinerPanelViewModel
+@{ ViewData["Title"] = "Bugün"; }
+@if (Model.Bekleyenler.Count > 0)
+{
+    <div class="card-x banner">
+        <span><i class="bi bi-hourglass-split me-2 text-2"></i>@Model.Bekleyenler.Count randevu onayınızı bekliyor.</span>
+        <a class="btn-pill" asp-controller="Randevu" asp-action="Index" asp-route-durum="Bekliyor">İncele</a>
+    </div>
+}
+<div class="page-head"><h1>Hoş geldiniz, @Model.AdSoyad</h1><span class="text-3">@DateTime.Today.ToString("d MMMM yyyy dddd")</span></div>
+<div class="grid">
+    <div class="card-x span-4"><div class="card-title">Bugünkü randevular</div><div class="metric">@Model.Bugun.Count</div></div>
+    <div class="card-x span-4"><div class="card-title">Muayene notu bekleyen</div><div class="metric">@Model.NotBekleyen</div></div>
+    <div class="card-x span-4"><div class="card-title">Bu ay tamamlanan</div><div class="metric">@Model.BuAyTamamlanan</div></div>
+    <div class="card-x span-8">
+        <div class="card-title mb-3">Bugünün programı</div>
+        @if (Model.Bugun.Count == 0) { <div class="empty">Bugün randevu yok</div> }
+        @foreach (var r in Model.Bugun)
+        {
+            <a class="list-row" asp-controller="Randevu" asp-action="Details" asp-route-id="@r.Id">
+                <div class="d-flex gap-3 align-items-center">
+                    <span class="mono text-2">@r.Baslangic.ToString("HH:mm")</span>
+                    <div><div>@r.EvcilHayvan?.Ad <span class="text-3">(@r.EvcilHayvan?.Tur)</span></div><div class="text-3 small">@r.Hizmet?.Ad · @r.EvcilHayvan?.Sahip?.AdSoyad</div></div>
+                </div>
+                <span class="badge-soft st-@r.Durum">@r.Durum.GorunenAd()</span>
+            </a>
+        }
+    </div>
+    <div class="card-x span-4">
+        <div class="card-title mb-3">Onay bekleyenler</div>
+        @if (Model.Bekleyenler.Count == 0) { <div class="empty">Bekleyen talep yok</div> }
+        @foreach (var r in Model.Bekleyenler.Take(8))
+        {
+            <a class="list-row" asp-controller="Randevu" asp-action="Details" asp-route-id="@r.Id">
+                <div><div>@r.EvcilHayvan?.Ad · @r.Hizmet?.Ad</div><div class="text-3 small mono">@r.Baslangic.ToString("dd.MM HH:mm")</div></div>
+                <i class="bi bi-chevron-right text-3"></i>
+            </a>
+        }
+    </div>
+</div>

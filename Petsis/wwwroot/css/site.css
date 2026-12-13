@@ -130,3 +130,12 @@ a:hover { color: #fff; }
 .slot:hover { border-color: rgba(255,255,255,.2); }
 .slot.active { background: var(--accent); border-color: var(--accent); }
 .alert:empty, .validation-summary-valid.alert { display: none; }
+.stack { display: grid; gap: var(--gap); }
+.chart-box { height: 240px; margin-top: 16px; }
+.list-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); text-decoration: none; color: var(--text); }
+.list-row:last-child { border-bottom: 0; }
+a.list-row:hover { color: #fff; }
+.bar { height: 6px; background: rgba(255,255,255,.05); border-radius: 9999px; margin-top: 6px; overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--accent); border-radius: 9999px; }
+.pet-chip { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px; text-decoration: none; color: var(--text); min-width: 180px; }
+.pet-chip:hover { border-color: rgba(255,255,255,.16); }

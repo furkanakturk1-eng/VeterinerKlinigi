@@ -1,0 +1,92 @@
+@model AdminPanelViewModel
+@{
+    ViewData["Title"] = "Genel Bakış";
+    var araliklar = new[] { ("tum", "Tümü"), ("12a", "12 ay"), ("3a", "3 ay"), ("30g", "30 gün"), ("bugun", "Bugün") };
+}
+@if (Model.BekleyenSayisi > 0)
+{
+    <div class="card-x banner">
+        <span><i class="bi bi-hourglass-split me-2 text-2"></i>@Model.BekleyenSayisi randevu onay bekliyor.</span>
+        <a class="btn-pill" asp-controller="Randevu" asp-action="Index" asp-route-durum="Bekliyor">İncele</a>
+    </div>
+}
+<div class="page-head">
+    <h1>Genel Bakış</h1>
+    <div class="segmented">
+        @foreach (var (kod, ad) in araliklar)
+        {
+            <a class="@(Model.Aralik == kod ? "active" : "")" asp-action="Index" asp-route-aralik="@kod">@ad</a>
+        }
+    </div>
+</div>
+<div class="grid">
+    <div class="card-x span-8">
+        <div class="card-title">Randevular</div>
+        <div class="metric">@Model.RandevuSayisi</div>
+        <div class="chart-box"><canvas id="randevuGrafik"></canvas></div>
+    </div>
+    <div class="span-4 stack">
+        <div class="card-x">
+            <div class="card-title">Ciro (tamamlanan)</div>
+            <div class="metric-sm">@Model.Ciro.ToString("#,0") ₺</div>
+        </div>
+        <div class="card-x">
+            <div class="card-title">Kayıtlı hayvan / üye</div>
+            <div class="metric-sm">@Model.HayvanSayisi <span class="text-3 fs-6">/ @Model.UyeSayisi</span></div>
+        </div>
+        <div class="card-x">
+            <div class="card-title">İptal oranı</div>
+            <div class="metric-sm">%@Model.IptalOrani.ToString("0.#")</div>
+        </div>
+    </div>
+    <div class="card-x span-4">
+        <div class="card-title mb-3">Hizmetlere göre</div>
+        @if (Model.HizmetDagilimi.Count == 0) { <div class="empty">Kayıt bulunamadı</div> }
+        @foreach (var (hizmet, adet, ciro) in Model.HizmetDagilimi)
+        {
+            var oran = Model.RandevuSayisi == 0 ? 0 : 100.0 * adet / Model.RandevuSayisi;
+            <div class="mb-3">
+                <div class="d-flex justify-content-between small"><span>@hizmet</span><span class="text-3 mono">@adet · @ciro.ToString("#,0") ₺</span></div>
+                <div class="bar"><span style="width:@oran.ToString("0", System.Globalization.CultureInfo.InvariantCulture)%"></span></div>
+            </div>
+        }
+    </div>
+    <div class="card-x span-4">
+        <div class="card-title mb-3">Son randevu talepleri</div>
+        @if (Model.SonRandevular.Count == 0) { <div class="empty">Randevu bulunamadı</div> }
+        @foreach (var r in Model.SonRandevular)
+        {
+            <a class="list-row" asp-controller="Randevu" asp-action="Details" asp-route-id="@r.Id">
+                <div><div>@r.EvcilHayvan?.Ad · @r.Hizmet?.Ad</div><div class="text-3 small">@r.Baslangic.ToString("dd.MM HH:mm") · @r.Veteriner?.AdSoyad</div></div>
+                <span class="badge-soft st-@r.Durum">@r.Durum.GorunenAd()</span>
+            </a>
+        }
+    </div>
+    <div class="card-x span-4">
+        <div class="card-title mb-3">Bugün hekimler</div>
+        @foreach (var (hekim, adet) in Model.BugunHekimler)
+        {
+            <div class="list-row"><span>@hekim</span><span class="text-2 mono">@adet randevu</span></div>
+        }
+    </div>
+</div>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script>
+        new Chart(document.getElementById("randevuGrafik"), {
+            type: "line",
+            data: {
+                labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.GrafikEtiketler)),
+                datasets: [{ data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.GrafikDegerler)), borderColor: "#3159ba", borderWidth: 2, pointRadius: 0, tension: .3, fill: false }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { color: "rgba(255,255,255,0.04)" }, ticks: { color: "#6a6a6d", maxTicksLimit: 8 } },
+                    y: { beginAtZero: true, grid: { color: "rgba(255,255,255,0.05)" }, ticks: { color: "#6a6a6d", precision: 0 } }
+                }
+            }
+        });
+    </script>
+}

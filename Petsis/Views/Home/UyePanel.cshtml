@@ -1,0 +1,47 @@
+@model UyePanelViewModel
+@{
+    ViewData["Title"] = "Genel Bakış";
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+}
+<div class="card-x banner">
+    <span><i class="bi bi-calendar-plus me-2 text-2"></i>Evcil dostunuz için birkaç tıkla randevu alın.</span>
+    <a class="btn-pill" asp-controller="Randevu" asp-action="Create">Randevu al</a>
+</div>
+<div class="page-head"><h1>Genel Bakış</h1></div>
+<div class="grid">
+    <div class="card-x span-8">
+        <div class="card-title mb-3">Yaklaşan randevular</div>
+        @if (Model.YaklasanRandevular.Count == 0) { <div class="empty">Yaklaşan randevunuz yok</div> }
+        @foreach (var r in Model.YaklasanRandevular)
+        {
+            <a class="list-row" asp-controller="Randevu" asp-action="Details" asp-route-id="@r.Id">
+                <div><div>@r.EvcilHayvan?.Ad · @r.Hizmet?.Ad</div><div class="text-3 small">@r.Baslangic.ToString("d MMMM dddd HH:mm") · @r.Veteriner?.AdSoyad</div></div>
+                <span class="badge-soft st-@r.Durum">@r.Durum.GorunenAd()</span>
+            </a>
+        }
+    </div>
+    <div class="card-x span-4">
+        <div class="card-title mb-3">Aşı takvimi</div>
+        @if (Model.YaklasanAsilar.Count == 0) { <div class="empty">Yaklaşan aşı yok</div> }
+        @foreach (var a in Model.YaklasanAsilar)
+        {
+            <a class="list-row" asp-controller="EvcilHayvan" asp-action="Details" asp-route-id="@a.EvcilHayvanId">
+                <div><div>@a.EvcilHayvan?.Ad · @a.AsiAdi</div><div class="text-3 small">@a.SonrakiDozTarihi?.ToString("d MMMM yyyy")</div></div>
+                <span class="badge-soft @(a.SonrakiDozTarihi < bugun ? "st-Reddedildi" : "st-Bekliyor")">@(a.SonrakiDozTarihi < bugun ? "Gecikti" : "Yaklaşıyor")</span>
+            </a>
+        }
+    </div>
+    <div class="card-x span-12">
+        <div class="d-flex justify-content-between mb-3"><div class="card-title">Hayvanlarım</div><a class="btn-ghost" asp-controller="EvcilHayvan" asp-action="Create"><i class="bi bi-plus-lg"></i> Ekle</a></div>
+        <div class="d-flex flex-wrap gap-3">
+            @foreach (var h in Model.Hayvanlar)
+            {
+                <a class="pet-chip" asp-controller="EvcilHayvan" asp-action="Details" asp-route-id="@h.Id">
+                    @if (h.FotografYolu is not null) { <img src="@h.FotografYolu" class="pet-foto" alt="" /> } else { <span class="avatar"><i class="bi bi-heart"></i></span> }
+                    <div><div>@h.Ad</div><div class="text-3 small">@h.Tur · @h.YasMetni</div></div>
+                </a>
+            }
+            @if (Model.Hayvanlar.Count == 0) { <span class="text-3">Henüz hayvan eklemediniz.</span> }
+        </div>
+    </div>
+</div>

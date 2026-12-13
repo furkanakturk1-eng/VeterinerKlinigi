@@ -62,3 +62,29 @@
         </dl>
     </div>
 </div>
+
+@if (Model.MuayeneNotu is not null || (yetkili && Model.Durum == RandevuDurumu.Onaylandi && Model.Baslangic <= DateTime.Now))
+{
+    <div class="card-x">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="card-title">Muayene notu</div>
+            @if (yetkili)
+            {
+                <a class="btn-ghost" asp-action="MuayeneNotu" asp-route-id="@Model.Id"><i class="bi bi-journal-medical"></i> @(Model.MuayeneNotu is null ? "Not gir" : "Düzenle")</a>
+            }
+        </div>
+        @if (Model.MuayeneNotu is null)
+        {
+            <div class="empty">Henüz muayene notu girilmedi</div>
+        }
+        else
+        {
+            <dl class="dl-x">
+                <dt>Tanı</dt><dd>@Model.MuayeneNotu.Tani</dd>
+                <dt>Tedavi</dt><dd>@(Model.MuayeneNotu.Tedavi ?? "-")</dd>
+                <dt>Notlar</dt><dd class="text-2">@(Model.MuayeneNotu.Notlar ?? "-")</dd>
+                <dt>Tarih</dt><dd class="text-3">@Model.MuayeneNotu.Tarih.ToString("dd.MM.yyyy HH:mm")</dd>
+            </dl>
+        }
+    </div>
+}

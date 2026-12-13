@@ -100,6 +100,38 @@ public class RandevuController(PetsisDbContext db, ErisimServisi erisim, Randevu
         return RedirectToAction(nameof(Details), new { id });
     }
 
+    [Authorize(Roles = Roller.AdminVeyaVeteriner)]
+    public async Task<IActionResult> MuayeneNotu(int id)
+    {
+        var r = await (await erisim.RandevularAsync(User))
+            .Include(x => x.EvcilHayvan).Include(x => x.Hizmet).Include(x => x.MuayeneNotu)
+            .FirstOrDefaultAsync(x => x.Id == id);
+        if (r is null) return NotFound();
+        ViewBag.Randevu = r;
+        return View(r.MuayeneNotu ?? new MuayeneNotu { RandevuId = id });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = Roller.AdminVeyaVeteriner)]
+    public async Task<IActionResult> MuayeneNotu(int id, [Bind("Tani,Tedavi,Notlar")] MuayeneNotu form)
+    {
+        if (ModelState.IsValid)
+        {
+            var sonuc = await servis.MuayeneNotuKaydetAsync(User, id, form.Tani, form.Tedavi, form.Notlar);
+            if (sonuc.Basarili)
+            {
+                TempData["Basari"] = sonuc.Mesaj;
+                return RedirectToAction(nameof(Details), new { id });
+            }
+            ModelState.AddModelError(string.Empty, sonuc.Mesaj);
+        }
+        var r = await (await erisim.RandevularAsync(User)).Include(x => x.EvcilHayvan).Include(x => x.Hizmet)
+            .FirstOrDefaultAsync(x => x.Id == id);
+        if (r is null) return NotFound();
+        ViewBag.Randevu = r;
+        form.RandevuId = id;
+        return View(form);
+    }
+
     [Authorize(Roles = Roller.Admin)]
     public async Task<IActionResult> Edit(int id)
     {

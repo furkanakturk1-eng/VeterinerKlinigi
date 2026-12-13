@@ -204,4 +204,28 @@ public class RandevuServisi(PetsisDbContext db, ErisimServisi erisim)
         await db.SaveChangesAsync();
         return new IslemSonucu(true, "Randevu iptal edildi.", r);
     }
+
+    /// <summary>
+    /// Hekim muayene notunu girer/günceller. Not girilen randevu "Tamamlandı" olur.
+    /// Yalnızca onaylanmış (veya zaten tamamlanmış) ve başlangıç saati gelmiş randevulara not girilebilir.
+    /// </summary>
+    public async Task<IslemSonucu> MuayeneNotuKaydetAsync(ClaimsPrincipal user, int randevuId, string tani, string? tedavi, string? notlar)
+    {
+        if (!(user.IsInRole(Roller.Veteriner) || user.IsInRole(Roller.Admin))) return IslemSonucu.Hata("Yetkiniz yok.");
+        var r = await (await erisim.RandevularAsync(user)).Include(x => x.MuayeneNotu).FirstOrDefaultAsync(x => x.Id == randevuId);
+        if (r is null) return IslemSonucu.Hata("Randevu bulunamadı.");
+        if (r.Durum is not (RandevuDurumu.Onaylandi or RandevuDurumu.Tamamlandi))
+            return IslemSonucu.Hata("Muayene notu yalnızca onaylanmış randevular için girilebilir.");
+        if (r.Baslangic > DateTime.Now)
+            return IslemSonucu.Hata("Randevu saati gelmeden muayene notu girilemez.");
+
+        r.MuayeneNotu ??= new MuayeneNotu { RandevuId = r.Id };
+        r.MuayeneNotu.Tani = tani.Trim();
+        r.MuayeneNotu.Tedavi = tedavi?.Trim();
+        r.MuayeneNotu.Notlar = notlar?.Trim();
+        r.MuayeneNotu.Tarih = DateTime.Now;
+        r.Durum = RandevuDurumu.Tamamlandi;
+        await db.SaveChangesAsync();
+        return new IslemSonucu(true, "Muayene notu kaydedildi, randevu tamamlandı.", r);
+    }
 }

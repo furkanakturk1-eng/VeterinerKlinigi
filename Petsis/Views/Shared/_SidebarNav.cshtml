@@ -2,9 +2,13 @@
     string? aktif = ViewContext.RouteData.Values["controller"]?.ToString();
     string Css(string c) => aktif == c ? "nav-item active" : "nav-item";
 }
-<a class="@Css("Home")" asp-controller="Home" asp-action="Index"><i class="bi bi-grid"></i> Genel Bakış</a>
+<a class="@Css("Home")" asp-controller="Home" asp-action="Index"><i class="bi bi-grid"></i> @(User.IsInRole(Roller.Veteriner) ? "Bugün" : "Genel Bakış")</a>
 @if (User.Identity?.IsAuthenticated == true)
 {
+    @if (User.IsInRole(Roller.Uye))
+    {
+        <a class="nav-item" asp-controller="Randevu" asp-action="Create"><i class="bi bi-calendar-plus"></i> Yeni Randevu</a>
+    }
     <a class="@Css("Randevu")" asp-controller="Randevu" asp-action="Index"><i class="bi bi-calendar3"></i> @(User.IsInRole(Roller.Uye) ? "Randevularım" : "Randevular")</a>
     <a class="@Css("EvcilHayvan")" asp-controller="EvcilHayvan" asp-action="Index"><i class="bi bi-heart"></i> @(User.IsInRole(Roller.Uye) ? "Hayvanlarım" : "Hastalar")</a>
 }

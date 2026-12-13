@@ -1,0 +1,32 @@
+@model MuayeneNotu
+@{
+    var r = (Randevu)ViewBag.Randevu;
+    ViewData["Title"] = "Muayene notu";
+}
+<div class="page-head"><h1>Muayene notu · @r.EvcilHayvan?.Ad</h1></div>
+<div class="card-x form-card">
+    <p class="text-2">@r.Baslangic.ToString("dd.MM.yyyy HH:mm") · @r.Hizmet?.Ad. Kaydettiğinizde randevu "Tamamlandı" durumuna geçer.</p>
+    <form asp-action="MuayeneNotu" asp-route-id="@r.Id" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-3"></div>
+        <div class="mb-3">
+            <label asp-for="Tani" class="form-label"></label>
+            <input asp-for="Tani" class="form-control" />
+            <span asp-validation-for="Tani" class="field-validation-error"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Tedavi" class="form-label"></label>
+            <textarea asp-for="Tedavi" class="form-control" rows="2"></textarea>
+            <span asp-validation-for="Tedavi" class="field-validation-error"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Notlar" class="form-label"></label>
+            <textarea asp-for="Notlar" class="form-control" rows="4"></textarea>
+            <span asp-validation-for="Notlar" class="field-validation-error"></span>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn-pill">Kaydet ve tamamla</button>
+            <a class="btn-ghost" asp-action="Details" asp-route-id="@r.Id">Vazgeç</a>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

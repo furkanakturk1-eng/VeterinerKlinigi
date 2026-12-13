@@ -100,6 +100,45 @@ public static class SeedData
         };
         db.EvcilHayvanlar.AddRange(pamuk, boncuk, karabas);
         await db.SaveChangesAsync();
+
+        OrnekRandevular(db, [elif, mert, zeynep], [pamuk, boncuk, karabas]);
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>Panellerde grafik/rapor görünsün diye son 60 güne ait geçmiş ve yaklaşan örnek randevular.</summary>
+    private static void OrnekRandevular(PetsisDbContext db, Veteriner[] hekimler, EvcilHayvan[] hayvanlar)
+    {
+        string[] tanilar = ["Genel durum iyi", "Hafif dermatit", "Kulak enfeksiyonu", "Diş taşı", "Parazit kontrolü temiz"];
+        var sayac = 0;
+        for (var gunOnce = 60; gunOnce >= -3; gunOnce--)
+        {
+            var gun = DateTime.Today.AddDays(-gunOnce);
+            if (gun.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday) continue;
+            if (gunOnce == 0) continue; // bugün için örnek oluşturma
+            var adet = 1 + sayac % 3;
+            for (var i = 0; i < adet; i++, sayac++)
+            {
+                var hekim = hekimler[sayac % hekimler.Length];
+                var hizmet = hekim.Hizmetler.ElementAt(sayac % hekim.Hizmetler.Count);
+                var hayvan = hayvanlar[(sayac / 2) % hayvanlar.Length];
+                var bas = gun.AddHours(9 + i * 2 + sayac % 2);
+                var durum = gunOnce < 0 ? (i == 0 ? RandevuDurumu.Bekliyor : RandevuDurumu.Onaylandi)
+                          : sayac % 9 == 0 ? RandevuDurumu.IptalEdildi
+                          : sayac % 11 == 0 ? RandevuDurumu.Reddedildi
+                          : RandevuDurumu.Tamamlandi;
+                var r = new Randevu
+                {
+                    EvcilHayvan = hayvan, Veteriner = hekim, Hizmet = hizmet,
+                    Baslangic = bas, Bitis = bas.AddMinutes(hizmet.SureDakika),
+                    SureDakika = hizmet.SureDakika, Ucret = hizmet.Ucret, Durum = durum,
+                    OlusturmaTarihi = bas.AddDays(-3),
+                    RedNedeni = durum == RandevuDurumu.Reddedildi ? "Hekim o saatte ameliyatta" : null
+                };
+                if (durum == RandevuDurumu.Tamamlandi)
+                    r.MuayeneNotu = new MuayeneNotu { Tani = tanilar[sayac % tanilar.Length], Tedavi = "Kontrol önerildi", Tarih = r.Bitis };
+                db.Randevular.Add(r);
+            }
+        }
     }
 
     private static async Task<Kullanici> KullaniciOlusturAsync(UserManager<Kullanici> um, string eposta, string sifre, string adSoyad, string rol)
