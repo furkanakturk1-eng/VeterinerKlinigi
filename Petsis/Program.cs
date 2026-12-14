@@ -35,11 +35,26 @@ builder.Services.ConfigureApplicationCookie(o =>
     o.LogoutPath = "/Hesap/Cikis";
     o.AccessDeniedPath = "/Hesap/ErisimEngellendi";
     o.ReturnUrlParameter = "donusUrl";
+    // API isteklerinde giriş sayfasına yönlendirmek yerine 401/403 durum kodu dön
+    o.Events.OnRedirectToLogin = ctx =>
+    {
+        if (ctx.Request.Path.StartsWithSegments("/api")) ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        else ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    };
+    o.Events.OnRedirectToAccessDenied = ctx =>
+    {
+        if (ctx.Request.Path.StartsWithSegments("/api")) ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+        else ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    };
 });
 
 builder.Services.AddScoped<ErisimServisi>();
 builder.Services.AddScoped<RandevuServisi>();
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Encoder = JavaScriptEncoder.Create(UnicodeRanges.All));
+builder.Services.AddOpenApi(); // REST API dokümanı: /openapi/v1.json
 // Türkçe karakterlerin HTML çıktısında &#xF6; gibi kodlanmaması için
 builder.Services.Configure<Microsoft.Extensions.WebEncoders.WebEncoderOptions>(o =>
     o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
@@ -75,6 +90,7 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 
+app.MapOpenApi();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")

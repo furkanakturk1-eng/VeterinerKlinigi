@@ -119,7 +119,8 @@ public static class SeedData
             for (var i = 0; i < adet; i++, sayac++)
             {
                 var hekim = hekimler[sayac % hekimler.Length];
-                var hizmet = hekim.Hizmetler.ElementAt(sayac % hekim.Hizmetler.Count);
+                var kisaHizmetler = hekim.Hizmetler.Where(h => h.SureDakika <= 60).ToList(); // örnekte ameliyat yok
+                var hizmet = kisaHizmetler[(sayac / 3) % kisaHizmetler.Count];
                 var hayvan = hayvanlar[(sayac / 2) % hayvanlar.Length];
                 var bas = gun.AddHours(9 + i * 2 + sayac % 2);
                 var durum = gunOnce < 0 ? (i == 0 ? RandevuDurumu.Bekliyor : RandevuDurumu.Onaylandi)
