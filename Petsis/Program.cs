@@ -4,6 +4,7 @@ using System.Text.Unicode;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Petsis.Data;
+using Petsis.Mcp;
 using Petsis.Models.Entities;
 using Petsis.Services;
 
@@ -28,6 +29,22 @@ builder.Services.AddIdentity<Kullanici, IdentityRole>(o =>
     })
     .AddEntityFrameworkStores<PetsisDbContext>()
     .AddDefaultTokenProviders();
+
+// MCP ucu için ayrı kimlik doğrulama şeması (Bearer kişisel anahtar)
+builder.Services.AddAuthentication()
+    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, McpAnahtarDogrulama>(McpAnahtarDogrulama.Sema, null);
+builder.Services.AddAuthorization(o =>
+    o.AddPolicy("Mcp", p => p.AddAuthenticationSchemes(McpAnahtarDogrulama.Sema).RequireAuthenticatedUser()));
+
+// MCP sunucusu: araçlar PetsisAraclari sınıfında, Streamable HTTP üzerinden /mcp adresinde
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddMcpServer(o => o.ServerInfo = new() { Name = "Petsis", Version = "1.0.0" })
+    .WithHttpTransport(o => o.Stateless = true)
+    .WithTools<PetsisAraclari>(new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)
+    {
+        Encoder = JavaScriptEncoder.Create(UnicodeRanges.All), // Türkçe karakterler kaçışsız
+        TypeInfoResolver = new System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver()
+    });
 
 builder.Services.ConfigureApplicationCookie(o =>
 {
@@ -83,6 +100,9 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+// 404/403 gibi durumlarda tema uyumlu hata sayfası (API istekleri hariç)
+app.UseWhen(c => !c.Request.Path.StartsWithSegments("/api") && !c.Request.Path.StartsWithSegments("/mcp"),
+    a => a.UseStatusCodePagesWithReExecute("/Home/Durum/{0}"));
 app.UseRouting();
 
 app.UseAuthentication();
@@ -91,6 +111,7 @@ app.UseAuthorization();
 app.MapStaticAssets();
 
 app.MapOpenApi();
+app.MapMcp("/mcp").RequireAuthorization("Mcp");
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")

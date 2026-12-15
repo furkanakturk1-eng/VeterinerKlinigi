@@ -1,0 +1,42 @@
+@{
+    ViewData["Title"] = "Yapay zekâ asistanı";
+    string? yeni = TempData["YeniAnahtar"] as string;
+    bool var = ViewBag.AnahtarVar;
+    string adres = ViewBag.Adres;
+}
+<div class="page-head"><h1>Yapay zekâ asistanı (MCP)</h1></div>
+<div class="grid">
+    <div class="card-x span-6">
+        <div class="card-title mb-2">Kişisel erişim anahtarı</div>
+        <p class="text-2">Claude Desktop, VS Code veya MCP Inspector gibi bir istemci bu anahtarla Petsis'e bağlanır ve yalnızca <strong>sizin</strong> verilerinize erişir.</p>
+        @if (yeni is not null)
+        {
+            <div class="alert alert-warning">Bu anahtarı şimdi kopyalayın, bir daha gösterilmeyecek.</div>
+            <pre class="code-box">@yeni</pre>
+        }
+        else if (var)
+        {
+            <p><span class="badge-soft st-Tamamlandi">Etkin bir anahtarınız var</span></p>
+        }
+        <div class="d-flex gap-2">
+            <form asp-action="AnahtarOlustur" method="post"><button class="btn-pill" type="submit">@(var ? "Yeni anahtar üret" : "Anahtar oluştur")</button></form>
+            @if (var) { <form asp-action="AnahtarSil" method="post"><button class="btn-ghost danger" type="submit">İptal et</button></form> }
+        </div>
+    </div>
+    <div class="card-x span-6">
+        <div class="card-title mb-2">Bağlantı ayarı</div>
+        <p class="text-2 mb-2">MCP sunucu adresi (Streamable HTTP):</p>
+        <pre class="code-box">@adres</pre>
+        <p class="text-2 mb-2">Örnek istemci yapılandırması:</p>
+<pre class="code-box">{
+  "mcpServers": {
+    "petsis": {
+      "type": "http",
+      "url": "@adres",
+      "headers": { "Authorization": "Bearer psk_..." }
+    }
+  }
+}</pre>
+        <p class="text-3 small mb-0">Araçlar: hizmetler, hayvanlarim, uygun_saatler, asi_takvimi, randevularim, randevu_olustur</p>
+    </div>
+</div>

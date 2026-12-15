@@ -112,6 +112,14 @@ public class HomeController(PetsisDbContext db, ErisimServisi erisim, UserManage
         };
     }
 
+    /// <summary>404, 403 vb. durum kodları için sayfa.</summary>
+    [Route("Home/Durum/{kod:int}")]
+    public IActionResult Durum(int kod)
+    {
+        ViewBag.Kod = kod;
+        return View();
+    }
+
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {

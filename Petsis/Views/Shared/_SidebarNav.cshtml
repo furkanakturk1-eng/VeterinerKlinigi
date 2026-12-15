@@ -20,3 +20,8 @@
     <a class="@Css("Klinik")" asp-controller="Klinik" asp-action="Index"><i class="bi bi-building"></i> Klinikler</a>
     <a class="@Css("Uzmanlik")" asp-controller="Uzmanlik" asp-action="Index"><i class="bi bi-award"></i> Uzmanlıklar</a>
 }
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <div class="nav-section">Entegrasyon</div>
+    <a class="@Css("Profil")" asp-controller="Profil" asp-action="Mcp"><i class="bi bi-stars"></i> Yapay zekâ (MCP)</a>
+}
